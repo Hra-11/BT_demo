@@ -29,6 +29,8 @@ from play_go2_joystick import OnnxController
 
 import rclpy
 import tf2_ros
+import math
+from geometry_msgs.msg import Point
 from rclpy.node import Node
 from cv_bridge import CvBridge
 from geometry_msgs.msg import TransformStamped, Twist
@@ -60,7 +62,7 @@ class OnnxControllerRos2(OnnxController, Node):
         tf_rate: float = 10.0,
         imu_rate: float = 200.0,
         image_rate: float = 20.0,
-        lidar_rate: float = 20.0,
+        lidar_rate: float = 10.0,
         caminfo_rate: float = 1.0,
     ):
         super().__init__(
@@ -110,7 +112,7 @@ class OnnxControllerRos2(OnnxController, Node):
 
         geomgroup = np.ones((mujoco.mjNGROUP,), dtype=np.ubyte)
         geomgroup[3:] = 0  # 排除group 1中的几何体
-        self.lidar = MjLidarWrapper(mj_model, site_name="lidar", backend="gpu", args={'bodyexclude': mj_model.body("base_0").id, "geomgroup":geomgroup})
+        #self.lidar = MjLidarWrapper(mj_model, site_name="lidar", backend="cpu", args={'bodyexclude': mj_model.body("base_0").id, "geomgroup":geomgroup})
 
         self.cmd_vel_sub = self.create_subscription(Twist, "/cmd_vel", self.cmd_vel_callback, 10)
         self.latest_cmd_vel = np.zeros(2)
@@ -164,6 +166,7 @@ class OnnxControllerRos2(OnnxController, Node):
         pc_msg.height = 1
         pc_msg.is_dense = True
         self.pc_msg = pc_msg
+        self.vision_pub=self.create_publisher(Point, 'vision/target_local', 10)
 
     def get_obs(self, model, data) -> np.ndarray:
         linvel = data.sensor("local_linvel").data
@@ -225,6 +228,33 @@ class OnnxControllerRos2(OnnxController, Node):
         self.publish_imu(mj_data, time_stamp)
         self.publish_images(mj_data, time_stamp)
         self.publish_lidar(mj_data, time_stamp)
+        try:
+            # 注意：这里的 "kfs" 是假设场地里武林秘籍的 body 名字。
+            # 如果运行报错没找到，请查看 models/mjcf/kfs.xml 里的真实 body name。
+            kfs_pos = mj_data.body("kfs_blue_01").xpos
+            dog_pos = mj_data.sensor("global_position").data
+            dog_quat = mj_data.sensor("orientation").data
+            
+            # 四元数转 Yaw 偏航角
+            w, x, y, z = dog_quat
+            yaw = math.atan2(2.0*(w*z + x*y), 1.0 - 2.0*(y*y + z*z))
+            
+            # 算出全局 XY 偏差
+            dx = kfs_pos[0] - dog_pos[0]
+            dy = kfs_pos[1] - dog_pos[1]
+            
+            # 矩阵旋转：将全局坐标转换到狗的正前方局部坐标
+            local_x = dx * math.cos(yaw) + dy * math.sin(yaw)
+            local_y = -dx * math.sin(yaw) + dy * math.cos(yaw)
+            
+            # 发布极坐标：x 是直线距离，y 是相对角度
+            msg = Point()
+            msg.x = math.sqrt(local_x**2 + local_y**2)
+            msg.y = math.atan2(local_y, local_x)
+            self.vision_pub.publish(msg)
+        except Exception as e:
+            # 万一没找到 KFS，静默跳过
+            pass
 
     def publish_camera_info(self, mj_data):
         if not self.enable_camera:
@@ -313,6 +343,7 @@ class OnnxControllerRos2(OnnxController, Node):
         self.head_depth_puber.publish(head_depth_img_msg)
 
     def publish_lidar(self, mj_data, time_stamp):
+        return
         if self.last_pub_time_lidar > mj_data.time:
             self.last_pub_time_lidar = mj_data.time
             return

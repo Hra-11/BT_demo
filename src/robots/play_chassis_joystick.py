@@ -9,7 +9,7 @@ import time
 import pygame
 
 # ================= 配置区域 =================
-XML_PATH = "../../models/mjcf/scene_costume_R2.xml"
+XML_PATH = "models/mjcf/scene_costume_R2.xml"
 WHEEL_RADIUS = 0.03
 
 # 速度配置
