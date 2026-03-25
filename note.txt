@@ -1,0 +1,6 @@
+bt_demo使用说明:先运行 python3 src/robots/play_go2_ros2.py
+另开新终端，在ros2_ws目录下:
+colcon build
+source install/setup.bash
+ros2 run bt_logic bt_logic_node
+可以看到机器狗的运动和行为树的流程
