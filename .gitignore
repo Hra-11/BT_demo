@@ -7,3 +7,4 @@ MJDATA.TXT
 mjmodel.mjb
 .gitignore
 MJMODEL.TXT
+venv/

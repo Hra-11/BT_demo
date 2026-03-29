@@ -5,6 +5,9 @@ if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
+set(behaviortree_cpp_DIR "/home/perry_lin/workplace/vcpkg/packages/behaviortree-cpp_x64-linux/share/behaviortree_cpp/")
+# include_directories("/home/perry_lin/workplace/vcpkg/installed/x64-linux/include")
+# link_directories("/home/perry_lin/workplace/vcpkg/installed/x64-linux/lib")
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)

@@ -1,7 +1,6 @@
 #include "rclcpp/rclcpp.hpp"
 #include "geometry_msgs/msg/twist.hpp"
 #include "behaviortree_cpp/bt_factory.h"
-#include "behaviortree_cpp/loggers/groot2_publisher.h"
 #include "behaviortree_cpp/loggers/bt_cout_logger.h" // 引入终端可视化打印
 #include "bt_logic/actions/nav2_client.hpp"
 
@@ -135,8 +134,11 @@ int main(int argc, char **argv) {
             
         factory.registerSimpleAction("DynamicPursuit", ok,
         	{BT::InputPort<std::string>("target_pose"),BT::InputPort<std::string>("optimal_distance")});
+
+        // factory.registerSimpleAction("UpstairsClient", ok,
+        //     {BT::InputPort<std::string>("target_area"), BT::OutputPort<std::string>("status")});
         // 3. 从刚刚建好的 XML 文件中加载真正的图纸
-        std::string xml_file_path = "/home/hra/ROBOCON2026_Scene-add--main/ros2_ws/src/bt_logic/bt_xml/main_tree.xml";
+        std::string xml_file_path = "/home/perry_lin/workplace/BHT/BT_demo/ros2_ws/src/bt_logic/bt_xml/main_tree.xml";
         auto tree = factory.createTreeFromFile(xml_file_path);
 
         // 4. 添加一个日志记录器，让终端打印出酷炫的树形执行过程
@@ -147,7 +149,6 @@ int main(int argc, char **argv) {
 
         // 执行大树
         BT::StdCoutLogger logger_cout(tree);
-        BT::Groot2Publisher publisher(tree);
         std::cout << "======================================" << std::endl;
         std::cout << "======================================" << std::endl;
         tree.tickWhileRunning();

@@ -1,9 +1,9 @@
 <mujoco>
-    <option timestep="0.002" 
-            integrator="Euler" 
-            solver="Newton" 
-            iterations="50" 
-            tolerance="1e-10" 
+    <option timestep="0.002"
+            integrator="Euler"
+            solver="Newton"
+            iterations="50"
+            tolerance="1e-10"
             gravity="0 0 -9.81"
             impratio="10"/>
   <!-- Include the costume R2 robot -->
@@ -14,10 +14,10 @@
   <keyframe>
     <key name="home_R2_blue"
       qpos="-5.2 1.4 0.5 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"
-      ctrl="0.125 0.125 0.125 0.125 0 0 0 0 0 0 0 0"/>
+      ctrl="0 0 0 0 0 0 0 0 0 0 0 0"/>
     <key name="home_R2_red"
       qpos="-5.2 -1.4 0.5 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"
-      ctrl="0.125 0.125 0.125 0.125 0 0 0 0 0 0 0 0"/>
+      ctrl="0 0 0 0 0 0 0 0 0 0 0 0"/>
   </keyframe>
 
 </mujoco>
