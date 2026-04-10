@@ -269,9 +269,13 @@ The technology stack used in this repository is based on our simulator [DISCOVER
 简单的使用说明：分别在~/robocon_dev_ws/ros2_ws 和 ~/ros2_ws 中 colcon build，source环境变量，再打开5个终端依次执行以下命令：
 
 ~/robocon_dev_ws$ python3 src/robots/play_go2_ros2.py 启动仿真
+
 ~/ros2_ws$ ros2 launch triple_map_manager kfs_console.launch.py 启动rviz随机地图
+
 ~/ros2_ws$ ros2 launch python_path_searching path_tracking.launch.py 启动A*算法寻路（有概率抛出empty path，则重新创建rviz地图）
+
 ~/robocon_dev_ws/ros2_ws$ python3 ros2_ws/src/bt_logic/scripts/bt_nav_adapter.py 同时和上一步启动，桥接入行为树
+
 ~/robocon_dev_ws/ros2_ws$ ros2 run bt_logic bt_logic_node 同时和上一步启动，启动行为树
 
 ## Acknowledgments
