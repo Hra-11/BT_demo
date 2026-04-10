@@ -97,7 +97,12 @@ int main(int argc, char **argv) {
         BT::BehaviorTreeFactory factory;
 
         // 1. 注册我们已经写好的真实节点
-        factory.registerNodeType<Nav2Client>("Nav2Client");
+        BT::NodeBuilder builder =
+   			[ros_node](const std::string& name, const BT::NodeConfig& config)
+		{
+    		return std::make_unique<Nav2Client>(name, config, ros_node);
+		};
+		factory.registerBuilder<Nav2Client>("Nav2Client", builder);
 
         // 2. 架构师的进阶魔法：给替身节点临时声明端口！
         // 定义一个闭包，让这些替身直接返回成功
@@ -136,7 +141,7 @@ int main(int argc, char **argv) {
         factory.registerSimpleAction("DynamicPursuit", ok,
         	{BT::InputPort<std::string>("target_pose"),BT::InputPort<std::string>("optimal_distance")});
         // 3. 从刚刚建好的 XML 文件中加载真正的图纸
-        std::string xml_file_path = "/home/hra/ROBOCON2026_Scene-add--main/ros2_ws/src/bt_logic/bt_xml/main_tree.xml";
+        std::string xml_file_path = "/home/hra/robocon_dev_ws/ros2_ws/src/bt_logic/bt_xml/main_tree.xml";
         auto tree = factory.createTreeFromFile(xml_file_path);
 
         // 4. 添加一个日志记录器，让终端打印出酷炫的树形执行过程
@@ -144,15 +149,29 @@ int main(int argc, char **argv) {
         std::cout << "======================================" << std::endl;
         std::cout << " 行为树主树 挂载成功" << std::endl;
         std::cout << "======================================" << std::endl;
-
+		
+		rclcpp::WallRate loop_rate(10);
         // 执行大树
-        BT::StdCoutLogger logger_cout(tree);
-        BT::Groot2Publisher publisher(tree);
-        std::cout << "======================================" << std::endl;
-        std::cout << "======================================" << std::endl;
-        tree.tickWhileRunning();
-    } 
+        while (rclcpp::ok()) {
+        
+		    // 1. 【核心机制】让 ROS 2 处理一次底层的收发信件（触发回调函数！）
+		    rclcpp::spin_some(ros_node); 
+		    
+		    // 2. 让行为树主干往前推进一次状态
+		    BT::NodeStatus status = tree.tickExactlyOnce(); 
+		    
+		    // 3. 如果整棵大树执行完毕（成功或彻底失败），则退出循环
+		    if (status == BT::NodeStatus::SUCCESS || status == BT::NodeStatus::FAILURE) {
+		        std::cout << "行为树执行完毕，最终状态: " << status << std::endl;
+		        break;
+		    }
+		    // 4. 稍微休息一下
+		    loop_rate.sleep();
+		}
+
+    // 👆 替换到这里结束 👆
 
     rclcpp::shutdown();
     return 0;
+	}
 }

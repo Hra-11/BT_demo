@@ -17,7 +17,7 @@
 
     <BehaviorTree ID="WeaponAcquisitionPhase">
         <Sequence>
-            <Nav2Client target_zone="WEAPON_AREA" />
+            <Nav2Client target_pose="WEAPON_AREA" />
             
             <DetectItem item_name="SPEARHEAD" output_pose="{spearhead_pose}"/>
             <AlignToPose target_pose="{spearhead_pose}" tolerance="0.05"/>
@@ -33,7 +33,7 @@
 
     <BehaviorTree ID="TerrainTraversalPhase">
         <Sequence>
-            <Nav2Client target_zone="MEILIN_START_POINT" />
+            <Nav2Client target_pose="MEILIN_START_POINT" />
             <DetectItem item_name="FIRST_POLE" output_pose="{pole_pose}"/>
             <AlignToPose target_pose="{pole_pose}" tolerance="0.02"/>
 

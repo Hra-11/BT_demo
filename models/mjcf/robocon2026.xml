@@ -52,7 +52,7 @@
       <body name="scene_collision">
         <!-- <geom name="floor" type="plane" size="10 10 0.01" class="scene_collision"/> -->
         <geom name="floor" type="plane" size="10 10 0.01" group="3"/>
-        <geom mesh="scene_part_001" class="scene_collision"/>
+        <!--<geom mesh="scene_part_001" class="scene_collision"/>
         <geom mesh="part_002_part_0" class="scene_collision"/>
         <geom mesh="part_002_part_1" class="scene_collision"/>
         <geom mesh="part_002_part_2" class="scene_collision"/>
@@ -212,7 +212,7 @@
         <geom mesh="parts_056_part_46" class="scene_collision"/>
         <geom mesh="parts_056_part_47" class="scene_collision"/>
         <geom mesh="parts_056_part_48" class="scene_collision"/>
-        <geom mesh="parts_056_part_49" class="scene_collision"/>
+        <geom mesh="parts_056_part_49" class="scene_collision"/>-->
       </body>
 
       <!-- Add costume R2 robot to scene -->
